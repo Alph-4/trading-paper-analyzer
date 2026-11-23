@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
@@ -14,6 +15,8 @@ import CommissionsPage from '@/pages/CommissionsPage'
 import DrawdownPage from '@/pages/DrawdownPage'
 import ConvictionsPage from '@/pages/ConvictionsPage'
 import TradingDeskPage from '@/pages/TradingDeskPage'
+
+const ChartingPage = lazy(() => import('@/pages/ChartingPage'))
 
 function RequireData({ children }: { children: React.ReactNode }) {
   const isLoaded = useTradeStore((s) => s.isLoaded)
@@ -33,6 +36,11 @@ function Layout() {
         <main className="flex-1 overflow-y-auto p-3 sm:p-5">
           <Routes>
             <Route path="/desk" element={<TradingDeskPage />} />
+            <Route path="/chart" element={
+              <Suspense fallback={<p className="p-3 text-sm text-zinc-400" role="status">Chargement des graphiques…</p>}>
+                <ChartingPage />
+              </Suspense>
+            } />
             <Route path="/upload" element={<UploadPage />} />
             <Route
               path="/dashboard"

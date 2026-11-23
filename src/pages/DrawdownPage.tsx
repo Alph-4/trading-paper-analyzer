@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  AreaSeries,
   createChart,
+  createSeriesMarkers,
   ColorType,
   CrosshairMode,
   type IChartApi,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
+  type Time,
   type UTCTimestamp,
 } from 'lightweight-charts'
 import { useTradeStore } from '@/store/useTradeStore'
@@ -417,6 +421,7 @@ export default function DrawdownPage() {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<IChartApi | null>(null)
   const seriesRef = useRef<ISeriesApi<'Area'> | null>(null)
+  const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null)
 
   // ── Core analysis ───────────────────────────────────────────────────────
   const analysis = useMemo(() => computeDrawdownAnalysis(trades), [trades])
@@ -500,7 +505,7 @@ export default function DrawdownPage() {
       timeScale: { borderColor: '#27272a', timeVisible: true, secondsVisible: false },
     })
 
-    const series = chart.addAreaSeries({
+    const series = chart.addSeries(AreaSeries, {
       topColor: '#ef444420',
       bottomColor: '#ef444408',
       lineColor: '#ef4444',
@@ -510,6 +515,8 @@ export default function DrawdownPage() {
     })
     chartRef.current = chart
     seriesRef.current = series
+    const markers = createSeriesMarkers(series)
+    markersRef.current = markers
 
     chart.subscribeCrosshairMove((param) => {
       if (!param.time) { setLegend(null); return }
@@ -522,7 +529,11 @@ export default function DrawdownPage() {
     const ro = new ResizeObserver(([e]) => chart.applyOptions({ width: e.contentRect.width }))
     ro.observe(el)
 
-    return () => { ro.disconnect(); chart.remove() }
+    return () => {
+      ro.disconnect()
+      markers.detach()
+      chart.remove()
+    }
   }, [])
 
   // ── Update chart data ──────────────────────────────────────────────────
@@ -536,16 +547,14 @@ export default function DrawdownPage() {
 
     s.setData(equityPctSeries)
 
-    if (maxDdTroughTs !== null) {
-      s.setMarkers([{
+    markersRef.current?.setMarkers(maxDdTroughTs === null ? [] : [{
         time: maxDdTroughTs,
         position: 'belowBar',
         color: '#ef4444',
         shape: 'arrowUp',
         text: 'Max DD',
         size: 1,
-      }])
-    }
+    }])
 
     c.timeScale().fitContent()
   }, [analysis])

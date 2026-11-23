@@ -13,12 +13,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Activity,
+  ChartCandlestick,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTradeStore } from '@/store/useTradeStore'
 
 const NAV_ITEMS = [
   { to: '/desk', icon: Activity, label: 'Trading desk', requiresData: false },
+  { to: '/chart', icon: ChartCandlestick, label: 'Charting', requiresData: false },
   { to: '/upload', icon: Upload, label: 'Import CSV', requiresData: false },
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', requiresData: true },
   { to: '/equity', icon: TrendingUp, label: 'Equity Curve', requiresData: true },

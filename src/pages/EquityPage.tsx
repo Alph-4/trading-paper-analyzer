@@ -1,8 +1,11 @@
 import { useEffect, useRef, useMemo, useState } from 'react'
 import {
+  AreaSeries,
+  BaselineSeries,
   createChart,
   ColorType,
   CrosshairMode,
+  HistogramSeries,
   type IChartApi,
   type ISeriesApi,
   type UTCTimestamp,
@@ -208,7 +211,7 @@ export default function EquityPage() {
 
     // === Equity (baseline series: green above start, red below) ===
     const equityChart = createChart(ec, { ...makeChartOptions(400), width: ec.clientWidth })
-    const equitySeries = equityChart.addBaselineSeries({
+    const equitySeries = equityChart.addSeries(BaselineSeries, {
       baseValue: { type: 'price', price: 0 },  // updated by data effect
       topLineColor: '#10b981',
       topFillColor1: '#10b98128',
@@ -225,7 +228,7 @@ export default function EquityPage() {
 
     // === Drawdown (area, always ≤ 0, red) ===
     const ddChart = createChart(dc, { ...makeChartOptions(200), width: dc.clientWidth })
-    const ddSeries = ddChart.addAreaSeries({
+    const ddSeries = ddChart.addSeries(AreaSeries, {
       topColor: '#ef444430',
       bottomColor: '#ef444408',
       lineColor: '#ef4444',
@@ -238,7 +241,7 @@ export default function EquityPage() {
 
     // === Histogram (net PnL per trade) ===
     const histChart = createChart(hc, { ...makeChartOptions(200), width: hc.clientWidth })
-    const histSeries = histChart.addHistogramSeries({
+    const histSeries = histChart.addSeries(HistogramSeries, {
       color: '#10b981',
       base: 0,
       priceFormat: { type: 'price', precision: 2, minMove: 0.01 },

@@ -4,6 +4,7 @@ import { useTradeStore } from '@/store/useTradeStore'
 
 const ROUTE_TITLES: Record<string, string> = {
   '/desk': 'Workspace / Marchés',
+  '/chart': 'Workspace / Charting',
   '/upload': 'Import CSV',
   '/dashboard': 'Dashboard',
   '/equity': 'Equity Curve',

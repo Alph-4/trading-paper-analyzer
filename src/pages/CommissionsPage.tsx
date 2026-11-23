@@ -1,8 +1,10 @@
 import { useEffect, useRef, useMemo, useState } from 'react'
 import {
+  AreaSeries,
   createChart,
   ColorType,
   CrosshairMode,
+  LineSeries,
   type IChartApi,
   type ISeriesApi,
   type UTCTimestamp,
@@ -281,11 +283,11 @@ export default function CommissionsPage() {
 
     // Cumulative gross & net chart
     const cumChart = createChart(cc, { ...baseOpts(300), width: cc.clientWidth })
-    const grossSeries = cumChart.addLineSeries({
+    const grossSeries = cumChart.addSeries(LineSeries, {
       color: '#10b981', lineWidth: 2,
       priceLineVisible: false, lastValueVisible: false,
     })
-    const netSeries = cumChart.addLineSeries({
+    const netSeries = cumChart.addSeries(LineSeries, {
       color: '#f59e0b', lineWidth: 2, lineStyle: 0,
       priceLineVisible: false, lastValueVisible: false,
     })
@@ -295,7 +297,7 @@ export default function CommissionsPage() {
 
     // Cumulative commission drag chart (always ≤ 0)
     const commChart = createChart(dc, { ...baseOpts(160), width: dc.clientWidth })
-    const commSeries = commChart.addAreaSeries({
+    const commSeries = commChart.addSeries(AreaSeries, {
       topColor: '#ef444430', bottomColor: '#ef444408',
       lineColor: '#ef4444', lineWidth: 1,
       priceLineVisible: false, lastValueVisible: false,
